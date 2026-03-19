@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Ching Oracle - Ancient Chinese Divination</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .mystic-bg {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+        }
+        .glow-red {
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.3);
+        }
+        .hexagram {
+            font-family: monospace;
+            font-size: 3rem;
+            line-height: 1.2;
+        }
+        .coin {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.5s ease;
+        }
+        .yang { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1a1a2e; }
+        .yin { background: linear-gradient(135deg, #374151, #1f2937); color: #f3f4f6; }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinning { animation: spin 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .pulse { animation: pulse 1.5s ease-in-out infinite; }
+        .tab-active {
+            border-bottom: 2px solid #dc2626;
+            color: #fca5a5;
+        }
+    </style>
+</head>
+<body class="mystic-bg text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="border-b border-red-900/30 backdrop-blur-md sticky top-0 z-50 bg-black/30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-red-600 to-red-800 rounded-full flex items-center justify-center">
+                        <span class="text-xl">☯</span>
+                    </div>
+                    <span class="font-cinzel text-2xl font-bold text-red-100">I Ching Oracle</span>
+                    <span class="bg-red-600/20 text-red-300 text-xs px-2 py-0.5 rounded-full ml-2">v2.0</span>
+                </div>
+                <div id="nav-auth" class="flex items-center gap-4">
+                    <!-- Auth buttons will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main App -->
+    <div id="app" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Guest View -->
+        <div id="guest-view" class="py-20 text-center">
+            <div class="max-w-2xl mx-auto">
+                <div class="inline-flex items-center gap-2 bg-red-900/20 border border-red-700/30 rounded-full px-4 py-2 mb-8">
+                    <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                    <span class="text-red-300 font-medium text-sm">Ancient Chinese Book of Changes • Powered by AI</span>
+                </div>
+                
+                <h1 class="font-cinzel text-5xl md:text-6xl font-bold mb-6 text-red-50">
+                    Welcome to I Ching Oracle
+                </h1>
+                <p class="text-xl text-gray-400 mb-10">
+                    Sign in or create an account to begin your I Ching divination journey
+                </p>
+
+                <div class="flex justify-center gap-4">
+                    <button onclick="showModal('login')" class="bg-gradient-to-r from-red-600 to-red-800 px-8 py-3 rounded-full font-semibold hover:opacity-90 transition">
+                        Sign In
+                    </button>
+                    <button onclick="showModal('register')" class="border border-red-700/50 text-red-300 px-8 py-3 rounded-full hover:bg-red-900/20 transition">
+                        Create Account
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- User View -->
+        <div id="user-view" class="hidden">
+            <!-- Tab Navigation -->
+            <div class="flex gap-8 border-b border-red-900/30 mb-8">
+                <button onclick="switchTab('divination')" id="tab-divination" class="pb-4 px-2 font-medium tab-active transition">
+                    🔮 Divination
+                </button>
+                <button onclick="switchTab('history')" id="tab-history" class="pb-4 px-2 font-medium text-gray-400 hover:text-gray-200 transition">
+                    📜 History
+                </button>
+                <button onclick="switchTab('profile')" id="tab-profile" class="pb-4 px-2 font-medium text-gray-400 hover:text-gray-200 transition">
+                    👤 Profile
+                </button>
+            </div>
+
+            <!-- Divination Page -->
+            <div id="page-divination" class="page-content">
+                <div class="max-w-2xl mx-auto">
+                    <!-- User Status Card -->
+                    <div id="user-status" class="bg-black/40 border border-red-900/30 rounded-xl p-4 mb-8">
+                        <!-- User status will be inserted here -->
+                    </div>
+
+                    <!-- Question Input -->
+                    <div id="question-section">
+                        <div class="bg-black/40 border border-red-900/30 rounded-2xl p-8 backdrop-blur-sm">
+                            <label class="block text-left text-gray-300 mb-3 font-medium">
+                                What's on your mind?
+                            </label>
+                            <textarea 
+                                id="question-input"
+                                class="w-full bg-black/50 border border-red-900/40 rounded-xl p-4 text-white placeholder-gray-500 focus:outline-none focus:border-red-500 transition resize-none"
+                                rows="3"
+                                placeholder="Ask about your career, relationships, life decisions..."
+                            ></textarea>
+                            <button 
+                                id="cast-btn"
+                                onclick="startDivination()"
+                                class="w-full mt-6 bg-gradient-to-r from-red-600 to-red-800 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition flex items-center justify-center gap-2"
+                            >
+                                <span>Cast the Coins</span>
+                                <span class="text-2xl">🪙</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Divination Process -->
+                    <div id="divination-section" class="hidden py-8">
+                        <!-- Coin Tossing -->
+                        <div id="coin-section" class="text-center mb-12 fade-in">
+                            <h2 class="font-cinzel text-3xl font-bold mb-8 text-red-100">
+                                The Coins Are Speaking...
+                            </h2>
+                            <div id="coins-container" class="flex justify-center gap-4 mb-8">
+                                <!-- Coins will be inserted here -->
+                            </div>
+                            <p id="coin-status" class="text-gray-400"></p>
+                        </div>
+
+                        <!-- Hexagram Display -->
+                        <div id="hexagram-section" class="hidden text-center fade-in">
+                            <h2 class="font-cinzel text-3xl font-bold mb-4 text-red-100">
+                                Your Hexagram
+                            </h2>
+                            <div id="hexagram-display" class="hexagram text-red-400 mb-4 glow-red inline-block p-8 bg-black/40 rounded-2xl border border-red-800/30">
+                            </div>
+                            <p id="hexagram-name" class="text-xl text-gray-300 mb-2"></p>
+                            <p id="hexagram-title" class="text-2xl font-cinzel text-red-200 mb-8"></p>
+
+                            <!-- AI Interpretation -->
+                            <div id="interpretation-section" class="hidden bg-black/40 border border-red-900/30 rounded-2xl p-8 text-left">
+                                <h3 class="font-cinzel text-2xl font-bold mb-4 text-red-100 flex items-center gap-2">
+                                    <span>✨</span>
+                                    <span>AI Interpretation</span>
+                                </h3>
+                                <div id="interpretation-content" class="prose prose-invert max-w-none">
+                                </div>
+                            </div>
+
+                            <!-- Loading indicator -->
+                            <div id="loading-section" class="hidden">
+                                <div class="flex items-center justify-center gap-3 text-gray-400">
+                                    <div class="w-3 h-3 bg-red-500 rounded-full pulse"></div>
+                                    <span class="text-lg">Consulting the spirits...</span>
+                                    <div class="w-3 h-3 bg-red-500 rounded-full pulse"></div>
+                                </div>
+                            </div>
+
+                            <button 
+                                onclick="resetDivination()"
+                                class="mt-8 border border-red-700/50 text-red-300 px-8 py-3 rounded-full hover:bg-red-900/20 transition"
+                            >
+                                Ask Another Question
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Page -->
+            <div id="page-history" class="page-content hidden">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="font-cinzel text-3xl font-bold mb-8 text-red-100">
+                        Reading History
+                    </h2>
+                    <div id="history-list" class="space-y-4">
+                        <!-- History items will be inserted here -->
+                    </div>
+                    <div id="history-empty" class="hidden text-center py-12 text-gray-400">
+                        No readings yet. Cast your first hexagram!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div id="page-profile" class="page-content hidden">
+                <div class="max-w-2xl mx-auto">
+                    <h2 class="font-cinzel text-3xl font-bold mb-8 text-red-100">
+                        Your Profile
+                    </h2>
+                    <div class="bg-black/40 border border-red-900/30 rounded-2xl p-8">
+                        <div id="profile-info" class="space-y-4">
+                            <!-- Profile info will be inserted here -->
+                        </div>
+                        <button onclick="logout()" class="mt-8 w-full border border-red-700/50 text-red-300 px-6 py-3 rounded-xl hover:bg-red-900/20 transition">
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+        <div class="bg-gray-900 border border-red-900/50 rounded-2xl p-8 w-full max-w-md">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="modal-title" class="font-cinzel text-2xl font-bold text-red-100">Sign In</h3>
+                <button onclick="hideModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            
+            <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
+                <div id="username-field" class="hidden">
+                    <label class="block text-gray-300 mb-2">Username</label>
+                    <input type="text" id="username-input" class="w-full bg-black/50 border border-red-900/40 rounded-xl p-3 text-white focus:outline-none focus:border-red-500" placeholder="Choose a username">
+                </div>
+                <div>
+                    <label class="block text-gray-300 mb-2">Username</label>
+                    <input type="text" id="login-username" class="w-full bg-black/50 border border-red-900/40 rounded-xl p-3 text-white focus:outline-none focus:border-red-500" placeholder="Enter your username">
+                </div>
+                <div id="email-field">
+                    <label class="block text-gray-300 mb-2">Email</label>
+                    <input type="email" id="email-input" class="w-full bg-black/50 border border-red-900/40 rounded-xl p-3 text-white focus:outline-none focus:border-red-500" placeholder="Enter your email">
+                </div>
+                <div>
+                    <label class="block text-gray-300 mb-2">Password</label>
+                    <input type="password" id="password-input" class="w-full bg-black/50 border border-red-900/40 rounded-xl p-3 text-white focus:outline-none focus:border-red-500" placeholder="Enter your password">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-gradient-to-r from-red-600 to-red-800 py-3 rounded-xl font-semibold hover:opacity-90 transition">
+                    Sign In
+                </button>
+            </form>
+            
+            <p id="auth-switch" class="text-center mt-4 text-gray-400">
+                Don't have an account? <button onclick="showModal('register')" class="text-red-400 hover:underline">Create one</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detail-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+        <div class="bg-gray-900 border border-red-900/50 rounded-2xl p-8 w-full max-w-3xl max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-cinzel text-2xl font-bold text-red-100">Reading Details</h3>
+                <button onclick="hideDetailModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div id="detail-content">
+                <!-- Detail content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let authToken = localStorage.getItem('authToken');
+        let currentUser = null;
+        let currentQuestion = "";
+        let currentHexagramIndex = null;
+        let currentModal = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (authToken) {
+                checkAuth();
+            } else {
+                showGuestView();
+            }
+            updateNav();
+        });
+
+        async function apiRequest(url, options = {}) {
+            const headers = {
+                'Content-Type': 'application/json',
+                ...options.headers
+            };
+            
+            if (authToken) {
+                headers['Authorization'] = `Bearer ${authToken}`;
+            }
+
+            const response = await fetch(url, {
+                ...options,
+                headers
+            });
+
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Request failed');
+            }
+
+            return data;
+        }
+
+        async function checkAuth() {
+            try {
+                const data = await apiRequest('/api/user');
+                currentUser = data.user;
+                showUserView();
+                updateUserStatus();
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                logout();
+            }
+        }
+
+        function updateNav() {
+            const navAuth = document.getElementById('nav-auth');
+            
+            if (currentUser) {
+                navAuth.innerHTML = `
+                    <span class="text-gray-400">Welcome, <span class="text-red-300">${currentUser.username}</span></span>
+                    <button onclick="logout()" class="text-gray-400 hover:text-white">Sign Out</button>
+                `;
+            } else {
+                navAuth.innerHTML = `
+                    <button onclick="showModal('login')" class="text-gray-400 hover:text-white">Sign In</button>
+                    <button onclick="showModal('register')" class="bg-gradient-to-r from-red-600 to-red-800 px-4 py-2 rounded-full font-semibold hover:opacity-90 transition">
+                        Sign Up
+                    </button>
+                `;
+            }
+        }
+
+        function showGuestView() {
+            document.getElementById('guest-view').classList.remove('hidden');
+            document.getElementById('user-view').classList.add('hidden');
+        }
+
+        function showUserView() {
+            document.getElementById('guest-view').classList.add('hidden');
+            document.getElementById('user-view').classList.remove('hidden');
+            updateNav();
+        }
+
+        function updateUserStatus() {
+            const statusDiv = document.getElementById('user-status');
+            const today = new Date().toISOString().split('T')[0];
+            const usedToday = currentUser.last_reading_date === today ? currentUser.daily_readings : 0;
+            const remaining = currentUser.is_premium ? 'Unlimited' : (3 - usedToday);
+
+            statusDiv.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <div>
+                        <span class="text-gray-400">User:</span>
+                        <span class="text-red-300 font-semibold">${currentUser.username}</span>
+                        ${currentUser.is_premium ? '<span class="bg-yellow-600/20 text-yellow-300 text-xs px-2 py-0.5 rounded-full ml-2">Premium</span>' : ''}
+                    </div>
+                    <div class="text-right">
+                        <span class="text-gray-400">Remaining today:</span>
+                        <span class="text-red-300 font-semibold">${remaining}</span>
+                        <span class="text-gray-400">readings</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showModal(type) {
+            currentModal = type;
+            const modal = document.getElementById('auth-modal');
+            const title = document.getElementById('modal-title');
+            const usernameField = document.getElementById('username-field');
+            const emailField = document.getElementById('email-field');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const switchText = document.getElementById('auth-switch');
+            const loginUsername = document.getElementById('login-username');
+            const usernameInput = document.getElementById('username-input');
+
+            if (type === 'login') {
+                title.textContent = 'Sign In';
+                usernameField.classList.add('hidden');
+                loginUsername.classList.remove('hidden');
+                loginUsername.id = 'username-input';
+                emailField.classList.add('hidden');
+                submitBtn.textContent = 'Sign In';
+                switchText.innerHTML = "Don't have an account? <button onclick=\"showModal('register')\" class=\"text-red-400 hover:underline\">Create one</button>";
+            } else {
+                title.textContent = 'Create Account';
+                usernameField.classList.remove('hidden');
+                loginUsername.classList.add('hidden');
+                if (usernameInput) usernameInput.id = 'username-input';
+                emailField.classList.remove('hidden');
+                submitBtn.textContent = 'Create Account';
+                switchText.innerHTML = 'Already have an account? <button onclick="showModal(\'login\')" class="text-red-400 hover:underline">Sign In</button>';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function hideModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('auth-form').reset();
+        }
+
+        async function handleAuth(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username-input').value;
+            const password = document.getElementById('password-input').value;
+            
+            try {
+                let data;
+                if (currentModal === 'login') {
+                    data = await apiRequest('/api/login', {
+                        method: 'POST',
+                        body: JSON.stringify({ username, password })
+                    });
+                } else {
+                    const email = document.getElementById('email-input').value;
+                    data = await apiRequest('/api/register', {
+                        method: 'POST',
+                        body: JSON.stringify({ username, email, password })
+                    });
+                }
+
+                authToken = data.token;
+                currentUser = data.user;
+                localStorage.setItem('authToken', authToken);
+                
+                hideModal();
+                showUserView();
+                updateUserStatus();
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            showGuestView();
+            updateNav();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('[id^="tab-"]').forEach(t => {
+                t.classList.remove('tab-active');
+                t.classList.add('text-gray-400');
+            });
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+
+            document.getElementById(`tab-${tab}`).classList.add('tab-active');
+            document.getElementById(`tab-${tab}`).classList.remove('text-gray-400');
+            document.getElementById(`page-${tab}`).classList.remove('hidden');
+
+            if (tab === 'history') {
+                loadHistory();
+            } else if (tab === 'profile') {
+                updateProfile();
+            }
+        }
+
+        function updateProfile() {
+            const profileInfo = document.getElementById('profile-info');
+            const today = new Date().toISOString().split('T')[0];
+            const usedToday = currentUser.last_reading_date === today ? currentUser.daily_readings : 0;
+
+            profileInfo.innerHTML = `
+                <div class="border-b border-red-900/30 pb-4">
+                    <span class="text-gray-400">Username</span>
+                    <p class="text-xl text-white font-semibold mt-1">${currentUser.username}</p>
+                </div>
+                <div class="border-b border-red-900/30 pb-4">
+                    <span class="text-gray-400">Email</span>
+                    <p class="text-xl text-white font-semibold mt-1">${currentUser.email}</p>
+                </div>
+                <div class="border-b border-red-900/30 pb-4">
+                    <span class="text-gray-400">Account Type</span>
+                    <p class="text-xl text-white font-semibold mt-1">
+                        ${currentUser.is_premium ? '<span class="text-yellow-400">Premium</span>' : '<span class="text-gray-400">Free User</span>'}
+                    </p>
+                </div>
+                <div>
+                    <span class="text-gray-400">Today\'s Usage</span>
+                    <p class="text-xl text-white font-semibold mt-1">${usedToday} / ${currentUser.is_premium ? 'Unlimited' : '3'}</p>
+                </div>
+            `;
+        }
+
+        async function loadHistory() {
+            try {
+                const data = await apiRequest('/api/readings');
+                const historyList = document.getElementById('history-list');
+                const historyEmpty = document.getElementById('history-empty');
+
+                if (data.readings.length === 0) {
+                    historyList.innerHTML = '';
+                    historyEmpty.classList.remove('hidden');
+                    return;
+                }
+
+                historyEmpty.classList.add('hidden');
+                historyList.innerHTML = data.readings.map(reading => `
+                    <div class="bg-black/40 border border-red-900/30 rounded-xl p-6 cursor-pointer hover:bg-black/50 transition" onclick="showDetail(${reading.id})">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h4 class="text-red-300 font-semibold mb-1">${reading.hexagram_title}</h4>
+                                <p class="text-gray-400 text-sm">${reading.hexagram_name}</p>
+                            </div>
+                            <span class="text-gray-500 text-sm">${new Date(reading.created_at).toLocaleDateString('en-US')}</span>
+                        </div>
+                        <p class="text-gray-300 line-clamp-2">${reading.question.substring(0, 100)}${reading.question.length > 100 ? '...' : ''}</p>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Failed to load history:', error);
+            }
+        }
+
+        async function showDetail(id) {
+            try {
+                const data = await apiRequest(`/api/readings/${id}`);
+                const reading = data.reading;
+                
+                document.getElementById('detail-content').innerHTML = `
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <h4 class="text-red-300 font-semibold text-xl mb-1">${reading.hexagram_title}</h4>
+                                <p class="text-gray-400">${reading.hexagram_name}</p>
+                            </div>
+                            <span class="text-gray-500">${new Date(reading.created_at).toLocaleString('en-US')}</span>
+                        </div>
+                        <div class="bg-black/30 border border-red-900/30 rounded-xl p-4 mb-4">
+                            <span class="text-gray-400 text-sm">Question</span>
+                            <p class="text-white mt-1">${reading.question}</p>
+                        </div>
+                    </div>
+                    <div class="border-t border-red-900/30 pt-6">
+                        <h5 class="text-red-300 font-semibold mb-4">AI Interpretation</h5>
+                        <div class="text-gray-300">${reading.interpretation}</div>
+                    </div>
+                `;
+
+                document.getElementById('detail-modal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Failed to load detail:', error);
+            }
+        }
+
+        function hideDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        async function startDivination() {
+            const question = document.getElementById('question-input').value.trim();
+            if (!question) {
+                alert('Please ask a question first!');
+                return;
+            }
+            
+            currentQuestion = question;
+            document.getElementById('question-section').classList.add('hidden');
+            document.getElementById('divination-section').classList.remove('hidden');
+            
+            await tossCoins();
+        }
+
+        async function tossCoins() {
+            const container = document.getElementById('coins-container');
+            const status = document.getElementById('coin-status');
+            container.innerHTML = '';
+            
+            try {
+                const hexResponse = await apiRequest('/api/hexagram');
+                currentHexagramIndex = hexResponse.index;
+            } catch (error) {
+                console.error('Failed to get hexagram:', error);
+                currentHexagramIndex = Math.floor(Math.random() * 64);
+            }
+            
+            for (let i = 0; i < 6; i++) {
+                status.textContent = `Casting line ${i + 1} of 6...`;
+                
+                const coinResults = [];
+                for (let j = 0; j < 3; j++) {
+                    const isYang = Math.random() > 0.5;
+                    coinResults.push(isYang);
+                }
+                
+                const coinDiv = document.createElement('div');
+                coinDiv.className = 'flex gap-2 mb-4 justify-center';
+                
+                coinResults.forEach((isYang, idx) => {
+                    const coin = document.createElement('div');
+                    coin.className = `coin ${isYang ? 'yang' : 'yin'}`;
+                    coin.textContent = isYang ? 'Yang' : 'Yin';
+                    coinDiv.appendChild(coin);
+                });
+                
+                container.appendChild(coinDiv);
+                await sleep(800);
+            }
+            
+            status.textContent = 'Generating your hexagram...';
+            await sleep(500);
+            
+            await showHexagram();
+        }
+
+        async function showHexagram() {
+            document.getElementById('coin-section').classList.add('hidden');
+            
+            try {
+                document.getElementById('hexagram-section').classList.remove('hidden');
+                document.getElementById('loading-section').classList.remove('hidden');
+                
+                const data = await apiRequest('/api/interpret', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        question: currentQuestion,
+                        hexagramIndex: currentHexagramIndex
+                    })
+                });
+                
+                if (data.success) {
+                    document.getElementById('hexagram-display').textContent = data.hexagram.lines;
+                    document.getElementById('hexagram-name').textContent = data.hexagram.name;
+                    document.getElementById('hexagram-title').textContent = data.hexagram.title;
+                    
+                    document.getElementById('loading-section').classList.add('hidden');
+                    document.getElementById('interpretation-section').classList.remove('hidden');
+                    document.getElementById('interpretation-content').innerHTML = data.interpretation;
+                    
+                    if (data.remaining !== undefined) {
+                        currentUser.daily_readings = 3 - data.remaining;
+                        currentUser.last_reading_date = new Date().toISOString().split('T')[0];
+                        updateUserStatus();
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loading-section').classList.add('hidden');
+                document.getElementById('interpretation-section').classList.remove('hidden');
+                document.getElementById('interpretation-content').innerHTML = `
+                    <div class="bg-red-900/30 border border-red-500 p-4 rounded">
+                        <p class="text-red-200">Sorry, there was an error generating your interpretation.</p>
+                        <p class="text-gray-400 mt-2">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function resetDivination() {
+            document.getElementById('question-input').value = '';
+            document.getElementById('question-section').classList.remove('hidden');
+            document.getElementById('divination-section').classList.add('hidden');
+            document.getElementById('coin-section').classList.remove('hidden');
+            document.getElementById('hexagram-section').classList.add('hidden');
+            document.getElementById('interpretation-section').classList.add('hidden');
+            document.getElementById('loading-section').classList.add('hidden');
+            currentQuestion = "";
+            currentHexagramIndex = null;
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>

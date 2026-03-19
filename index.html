@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oracle AI - Ancient Wisdom, Modern Insight</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .mystic-bg {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+        }
+        .glow-red {
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.3);
+        }
+        .hexagram {
+            font-family: monospace;
+            font-size: 3rem;
+            line-height: 1.2;
+        }
+        .coin {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.5s ease;
+        }
+        .yang { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1a1a2e; }
+        .yin { background: linear-gradient(135deg, #374151, #1f2937); color: #f3f4f6; }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinning { animation: spin 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .pulse { animation: pulse 1.5s ease-in-out infinite; }
+    </style>
+</head>
+<body class="mystic-bg text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="border-b border-red-900/30 backdrop-blur-md sticky top-0 z-50 bg-black/30">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-red-600 to-red-800 rounded-full flex items-center justify-center">
+                        <span class="text-xl">☯</span>
+                    </div>
+                    <span class="font-cinzel text-2xl font-bold text-red-100">Oracle AI</span>
+                </div>
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="#how-it-works" class="text-gray-400 hover:text-red-200 transition">How it works</a>
+                    <a href="#pricing" class="text-gray-400 hover:text-red-200 transition">Pricing</a>
+                    <button class="bg-gradient-to-r from-red-600 to-red-800 px-5 py-2 rounded-full font-semibold hover:opacity-90 transition">
+                        Get Your Reading
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center gap-2 bg-red-900/20 border border-red-700/30 rounded-full px-4 py-2 mb-8">
+                <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                <span class="text-red-300 font-medium text-sm">Ancient Mei Hua Yi Shu • Powered by OpenAI</span>
+            </div>
+            
+            <h1 class="font-cinzel text-5xl md:text-6xl font-bold mb-6 text-red-50">
+                Ask the Oracle
+            </h1>
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto mb-10">
+                Ancient Chinese divination meets modern AI. Get clear, actionable insights for your questions.
+            </p>
+
+            <!-- Question Input -->
+            <div id="question-section" class="max-w-xl mx-auto">
+                <div class="bg-black/40 border border-red-900/30 rounded-2xl p-8 backdrop-blur-sm">
+                    <label class="block text-left text-gray-300 mb-3 font-medium">
+                        What's on your mind?
+                    </label>
+                    <textarea 
+                        id="question-input"
+                        class="w-full bg-black/50 border border-red-900/40 rounded-xl p-4 text-white placeholder-gray-500 focus:outline-none focus:border-red-500 transition resize-none"
+                        rows="3"
+                        placeholder="Ask a question about your career, relationships, or life decisions..."
+                    ></textarea>
+                    <button 
+                        id="cast-btn"
+                        onclick="startDivination()"
+                        class="w-full mt-6 bg-gradient-to-r from-red-600 to-red-800 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition flex items-center justify-center gap-2"
+                    >
+                        <span>Cast the Coins</span>
+                        <span class="text-2xl">🪙</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Divination Section (Hidden initially) -->
+    <section id="divination-section" class="hidden py-16">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Coin Tossing -->
+            <div id="coin-section" class="text-center mb-12 fade-in">
+                <h2 class="font-cinzel text-3xl font-bold mb-8 text-red-100">
+                    The Coins Are Speaking...
+                </h2>
+                <div id="coins-container" class="flex justify-center gap-4 mb-8">
+                    <!-- Coins will be inserted here -->
+                </div>
+                <p id="coin-status" class="text-gray-400"></p>
+            </div>
+
+            <!-- Hexagram Display -->
+            <div id="hexagram-section" class="hidden text-center fade-in">
+                <h2 class="font-cinzel text-3xl font-bold mb-4 text-red-100">
+                    Your Hexagram
+                </h2>
+                <div id="hexagram-display" class="hexagram text-red-400 mb-4 glow-red inline-block p-8 bg-black/40 rounded-2xl border border-red-800/30">
+                    <!-- Hexagram will be shown here -->
+                </div>
+                <p id="hexagram-name" class="text-xl text-gray-300 mb-2"></p>
+                <p id="hexagram-title" class="text-2xl font-cinzel text-red-200 mb-8"></p>
+
+                <!-- AI Interpretation -->
+                <div id="interpretation-section" class="hidden bg-black/40 border border-red-900/30 rounded-2xl p-8 text-left">
+                    <h3 class="font-cinzel text-2xl font-bold mb-4 text-red-100 flex items-center gap-2">
+                        <span>✨</span>
+                        <span>AI Interpretation</span>
+                    </h3>
+                    <div id="interpretation-content" class="prose prose-invert max-w-none">
+                        <!-- AI interpretation will appear here -->
+                    </div>
+                </div>
+
+                <!-- Loading indicator -->
+                <div id="loading-section" class="hidden">
+                    <div class="flex items-center justify-center gap-3 text-gray-400">
+                        <div class="w-3 h-3 bg-red-500 rounded-full pulse"></div>
+                        <span class="text-lg">Consulting the spirits...</span>
+                        <div class="w-3 h-3 bg-red-500 rounded-full pulse"></div>
+                    </div>
+                </div>
+
+                <button 
+                    onclick="resetDivination()"
+                    class="mt-8 border border-red-700/50 text-red-300 px-8 py-3 rounded-full hover:bg-red-900/20 transition"
+                >
+                    Ask Another Question
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it Works -->
+    <section id="how-it-works" class="py-20 border-t border-red-900/20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="font-cinzel text-4xl font-bold text-center mb-12 text-red-50">
+                How It Works
+            </h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                        1️⃣
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2 text-red-100">Ask Your Question</h3>
+                    <p class="text-gray-400">Focus on what you want guidance about</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                        2️⃣
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2 text-red-100">Cast the Coins</h3>
+                    <p class="text-gray-400">The ancient method generates your hexagram</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                        3️⃣
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2 text-red-100">AI Interpretation</h3>
+                    <p class="text-gray-400">OpenAI makes ancient wisdom accessible</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="py-20 border-t border-red-900/20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="font-cinzel text-4xl font-bold text-center mb-4 text-red-50">
+                Choose Your Path
+            </h2>
+            <p class="text-gray-400 text-center mb-12 max-w-2xl mx-auto">
+                Start free, upgrade when you're ready for deeper insights
+            </p>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Free -->
+                <div class="bg-black/30 border border-gray-800 rounded-2xl p-8">
+                    <h3 class="font-cinzel text-xl font-bold mb-2">Seeker</h3>
+                    <div class="text-4xl font-bold mb-4 text-red-100">Free</div>
+                    <ul class="space-y-3 mb-8 text-gray-400">
+                        <li class="flex items-center gap-2">
+                            <span class="text-red-400">✓</span>
+                            1 reading per day
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-red-400">✓</span>
+                            Basic AI interpretation
+                        </li>
+                        <li class="flex items-center gap-2 opacity-50">
+                            <span>✗</span>
+                            Detailed reports
+                        </li>
+                    </ul>
+                    <button class="w-full border border-gray-700 py-3 rounded-xl font-semibold hover:bg-white/5 transition">
+                        Get Started
+                    </button>
+                </div>
+
+                <!-- Pro -->
+                <div class="bg-gradient-to-b from-red-900/40 to-black/40 border-2 border-red-600 rounded-2xl p-8 relative">
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-red-600 px-4 py-1 rounded-full text-sm font-semibold">
+                        Most Popular
+                    </div>
+                    <h3 class="font-cinzel text-xl font-bold mb-2">Master</h3>
+                    <div class="text-4xl font-bold mb-4 text-red-100">$9.99<span class="text-lg text-gray-400">/mo</span></div>
+                    <ul class="space-y-3 mb-8 text-gray-300">
+                        <li class="flex items-center gap-2">
+                            <span class="text-red-400">✓</span>
+                            Unlimited readings
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-red-400">✓</span>
+                            Detailed AI reports
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-red-400">✓</span>
+                            Save your history
+                        </li>
+                    </ul>
+                    <button class="w-full bg-gradient-to-r from-red-600 to-red-800 py-3 rounded-xl font-semibold hover:opacity-90 transition">
+                        Start Free Trial
+                    </button>
+                </div>
+
+                <!-- Premium -->
+                <div class="bg-black/30 border border-gray-800 rounded-2xl p-8">
+                    <h3 class="font-cinzel text-xl font-bold mb-2">Adept</h3>
+                    <div class="text-4xl font-bold mb-4 text-red-100">$29.99<span class="text-lg text-gray-400">/reading</span></div>
+                    <ul class="space-y-3 mb-8 text-gray-400">
+                        <li class="flex items-center gap-2">
+                            <span class="text-red-400">✓</span>
+                            Human + AI reading
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-red-400">✓</span>
+                            1-on-1 consultation
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-red-400">✓</span>
+                            Priority support
+                        </li>
+                    </ul>
+                    <button class="w-full border border-gray-700 py-3 rounded-xl font-semibold hover:bg-white/5 transition">
+                        Book a Reading
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-red-900/20 py-12">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-gradient-to-br from-red-600 to-red-800 rounded-full flex items-center justify-center">
+                        <span class="text-lg">☯</span>
+                    </div>
+                    <span class="font-cinzel text-xl font-bold text-red-100">Oracle AI</span>
+                </div>
+                <p class="text-gray-500 text-sm">
+                    © 2026 Oracle AI. For entertainment purposes only.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentQuestion = "";
+        let currentHexagramIndex = null;
+
+        async function startDivination() {
+            const question = document.getElementById('question-input').value.trim();
+            if (!question) {
+                alert('Please ask a question first!');
+                return;
+            }
+            
+            currentQuestion = question;
+            document.getElementById('question-section').classList.add('hidden');
+            document.getElementById('divination-section').classList.remove('hidden');
+            
+            await tossCoins();
+        }
+
+        async function tossCoins() {
+            const container = document.getElementById('coins-container');
+            const status = document.getElementById('coin-status');
+            container.innerHTML = '';
+            
+            // First get a random hexagram from the backend
+            try {
+                const hexResponse = await fetch('/api/hexagram');
+                const hexData = await hexResponse.json();
+                currentHexagramIndex = hexData.index;
+            } catch (error) {
+                console.error('Failed to get hexagram:', error);
+                currentHexagramIndex = Math.floor(Math.random() * 64);
+            }
+            
+            // Create 6 lines (from bottom to top)
+            for (let i = 0; i < 6; i++) {
+                status.textContent = `Casting line ${i + 1} of 6...`;
+                
+                // Toss 3 coins for this line
+                const coinResults = [];
+                for (let j = 0; j < 3; j++) {
+                    const isYang = Math.random() > 0.5;
+                    coinResults.push(isYang);
+                }
+                
+                // Show coins
+                const coinDiv = document.createElement('div');
+                coinDiv.className = 'flex gap-2 mb-4 justify-center';
+                
+                coinResults.forEach((isYang, idx) => {
+                    const coin = document.createElement('div');
+                    coin.className = `coin ${isYang ? 'yang' : 'yin'}`;
+                    coin.textContent = isYang ? '阳' : '阴';
+                    coinDiv.appendChild(coin);
+                });
+                
+                container.appendChild(coinDiv);
+                await sleep(800);
+            }
+            
+            status.textContent = 'Generating your hexagram...';
+            await sleep(500);
+            
+            await showHexagram();
+        }
+
+        async function showHexagram() {
+            document.getElementById('coin-section').classList.add('hidden');
+            
+            try {
+                // Call the interpretation API
+                document.getElementById('hexagram-section').classList.remove('hidden');
+                document.getElementById('loading-section').classList.remove('hidden');
+                
+                const response = await fetch('/api/interpret', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        question: currentQuestion,
+                        hexagramIndex: currentHexagramIndex
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Show the hexagram
+                    document.getElementById('hexagram-display').textContent = data.hexagram.lines;
+                    document.getElementById('hexagram-name').textContent = data.hexagram.name;
+                    document.getElementById('hexagram-title').textContent = data.hexagram.title;
+                    
+                    // Hide loading, show interpretation
+                    document.getElementById('loading-section').classList.add('hidden');
+                    document.getElementById('interpretation-section').classList.remove('hidden');
+                    document.getElementById('interpretation-content').innerHTML = data.interpretation;
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loading-section').classList.add('hidden');
+                document.getElementById('interpretation-section').classList.remove('hidden');
+                document.getElementById('interpretation-content').innerHTML = `
+                    <div class="bg-red-900/30 border border-red-500 p-4 rounded">
+                        <p class="text-red-200">Sorry, there was an error generating your interpretation.</p>
+                        <p class="text-gray-400 mt-2">Please check your OpenAI API configuration and try again.</p>
+                        <p class="text-gray-500 text-sm mt-2">Error: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function resetDivination() {
+            document.getElementById('question-input').value = '';
+            document.getElementById('question-section').classList.remove('hidden');
+            document.getElementById('divination-section').classList.add('hidden');
+            document.getElementById('coin-section').classList.remove('hidden');
+            document.getElementById('hexagram-section').classList.add('hidden');
+            document.getElementById('interpretation-section').classList.add('hidden');
+            document.getElementById('loading-section').classList.add('hidden');
+            currentQuestion = "";
+            currentHexagramIndex = null;
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>
